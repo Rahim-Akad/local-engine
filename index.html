@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Local Engine — S0 каркас</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #1c2333;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+      #touch {
+        position: fixed;
+        inset: 0;
+        z-index: 15;
+        pointer-events: none;
+        touch-action: none;
+      }
+      @media (pointer: fine) {
+        #touch {
+          display: none;
+        }
+      }
+      #touch .stick {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 2px solid rgb(232 238 252 / 35%);
+        background: rgb(0 0 0 / 25%);
+        transform: translate(-50%, -50%);
+        display: none;
+      }
+      #touch .stick .knob {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: rgb(232 238 252 / 45%);
+        transform: translate(-50%, -50%);
+      }
+      #touch .jump {
+        position: absolute;
+        right: 24px;
+        bottom: 24px;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        border: 2px solid rgb(232 238 252 / 35%);
+        background: rgb(0 0 0 / 30%);
+        color: #e8eefc;
+        font: 12px ui-monospace, Consolas, monospace;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #touch .jump.pressed {
+        background: rgb(90 160 230 / 55%);
+      }
+      @media (max-width: 700px) {
+        #hud {
+          font-size: 11px;
+          padding: 6px 8px;
+        }
+        #overlay .panel {
+          padding: 14px 18px;
+        }
+        #overlay .btn {
+          padding: 10px 14px;
+        }
+      }
+      #hud {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 10;
+        margin: 0;
+        padding: 8px 12px;
+        color: #e8eefc;
+        font: 13px/1.5 ui-monospace, Consolas, monospace;
+        white-space: pre;
+        background: rgb(0 0 0 / 45%);
+        border-radius: 8px;
+      }
+      #overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: #e8eefc;
+        font: 16px/1.6 ui-monospace, Consolas, monospace;
+        white-space: pre;
+        text-align: center;
+        background: rgb(0 0 0 / 55%);
+      }
+      #overlay .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        align-items: center;
+        padding: 24px 32px;
+        border: 1px solid #5a6b85;
+        border-radius: 12px;
+        background: rgb(12 18 30 / 80%);
+        max-width: 92vw;
+      }
+      #overlay h1 {
+        margin: 0;
+        font-size: 24px;
+        letter-spacing: 2px;
+      }
+      #overlay .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+      }
+      #overlay .rows {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      #overlay .btn {
+        font: inherit;
+        color: #e8eefc;
+        background: #2c3a55;
+        border: 1px solid #5a6b85;
+        border-radius: 8px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      #overlay .btn:hover {
+        background: #3a4c6e;
+      }
+      #overlay .locked {
+        opacity: 0.4;
+      }
+      #overlay .rec {
+        color: #ffd23d;
+      }
+      #overlay label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <pre id="hud">boot…</pre>
+    <div id="overlay"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

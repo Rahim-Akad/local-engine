@@ -1,0 +1,91 @@
+import * as THREE from "three";
+import { CONFIG } from "../core/config";
+import { cloneCentered } from "../assets/loaders";
+import { makeMaterial } from "../core/materials";
+import type { EnemySpec } from "../level/schema";
+
+const mat = (color: number): THREE.Material => makeMaterial(color);
+
+/**
+ * Враг уровня. Три типа (ТЗ §4.2):
+ * - `walker` / `spiker` — патруль по waypoints; spiker не стомпится;
+ * - `flyer` — круговая орбита вокруг center с покачиванием по Y.
+ * Внешность — gltf-прототип (Crab/SpikyBall/Bee), иначе примитив-фолбэк.
+ */
+export class Enemy {
+  readonly mesh: THREE.Object3D;
+  alive = true;
+  readonly stompable: boolean;
+  private readonly spec: EnemySpec;
+  private index = 0;
+  private dir = 1;
+  private angle = 0;
+
+  constructor(spec: EnemySpec, proto: THREE.Object3D | null = null) {
+    this.spec = spec;
+    this.stompable = spec.type !== "spiker";
+
+    if (proto !== null) {
+      this.mesh = cloneCentered(proto);
+      const start = spec.type === "flyer" ? spec.center : spec.waypoints[0];
+      this.mesh.position.set(start[0], start[1], start[2]);
+      this.angle = Math.random() * Math.PI * 2;
+      return;
+    }
+
+    if (spec.type === "flyer") {
+      this.mesh = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), mat(0x9a6fe0));
+      this.mesh.position.set(spec.center[0], spec.center[1], spec.center[2]);
+      this.angle = Math.random() * Math.PI * 2;
+    } else {
+      const geo =
+        spec.type === "spiker"
+          ? new THREE.ConeGeometry(0.5, 0.9, 8)
+          : new THREE.BoxGeometry(0.8, 0.8, 0.8);
+      this.mesh = new THREE.Mesh(geo, mat(spec.type === "spiker" ? 0x7a8a99 : 0xd05f5f));
+      this.mesh.position.set(
+        spec.waypoints[0][0],
+        spec.waypoints[0][1],
+        spec.waypoints[0][2],
+      );
+    }
+  }
+
+  get position(): THREE.Vector3 {
+    return this.mesh.position;
+  }
+
+  kill(): void {
+    this.alive = false;
+    this.mesh.visible = false;
+  }
+
+  update(dt: number): void {
+    const s = this.spec;
+    if (s.type === "flyer") {
+      this.angle += s.speed * dt;
+      this.mesh.position.set(
+        s.center[0] + Math.cos(this.angle) * s.radius,
+        s.center[1] + Math.sin(this.angle * 0.7) * 0.4,
+        s.center[2] + Math.sin(this.angle) * s.radius,
+      );
+      return;
+    }
+
+    const wps = s.waypoints;
+    const target = wps[this.index];
+    const step = new THREE.Vector3(target[0], target[1], target[2]).sub(this.mesh.position);
+    const dist = step.length();
+    if (dist < 0.05) {
+      let next = this.index + this.dir;
+      if (next < 0 || next >= wps.length) {
+        this.dir *= -1;
+        next = this.index + this.dir;
+      }
+      this.index = next;
+      return;
+    }
+    step.normalize().multiplyScalar(Math.min(CONFIG.entity.enemySpeed * dt, dist));
+    this.mesh.position.add(step);
+  }
+}
