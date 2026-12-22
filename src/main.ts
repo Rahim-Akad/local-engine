@@ -43,6 +43,7 @@ declare global {
       uiState: () => UiState;
       settings: () => Settings;
       build: string;
+      quality: { shadows: boolean; propDensity: number };
       setPlayer: (x: number, y: number, z: number) => void;
       startLevel: (i: number) => void;
       gotoMenu: () => void;
@@ -62,6 +63,8 @@ async function main(): Promise<void> {
   const renderer = new THREE.WebGLRenderer({ antialias: quality.antialias });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.pixelRatioCap));
   renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = quality.shadows;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -69,6 +72,15 @@ async function main(): Promise<void> {
   scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x30281c, 1.1));
   const sun = new THREE.DirectionalLight(0xfff2d9, 2.0);
   sun.position.set(6, 10, 4);
+  sun.castShadow = quality.shadows;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -30;
+  sun.shadow.camera.right = 30;
+  sun.shadow.camera.top = 30;
+  sun.shadow.camera.bottom = -30;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 80;
+  sun.shadow.bias = -0.0005;
   scene.add(sun);
 
   const world = await createWorld();
@@ -97,6 +109,11 @@ async function main(): Promise<void> {
     assets.animations.get("Character") ?? [],
   );
   scene.add(visual.root);
+  if (quality.shadows) {
+    visual.root.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true;
+    });
+  }
 
   const camera = new FollowCamera(window.innerWidth / window.innerHeight);
   camera.snapTo(player.position);
@@ -130,6 +147,7 @@ async function main(): Promise<void> {
       unlocked,
       specs.length,
       specs.map((_, i) => (records[i] !== undefined ? secs(records[i]) : null)),
+      BUILD,
     );
   }
 
@@ -352,6 +370,7 @@ async function main(): Promise<void> {
     uiState: () => uiState,
     settings: () => settings,
     build: BUILD,
+    quality: { shadows: quality.shadows, propDensity: quality.propDensity },
     get level() {
       return level;
     },

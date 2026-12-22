@@ -70,7 +70,7 @@ export class Screens {
     this.overlay.innerHTML = "";
   }
 
-  menu(unlocked: number, total: number, bests: (string | null)[]): void {
+  menu(unlocked: number, total: number, bests: (string | null)[], build: string): void {
     const buttons = Array.from(
       { length: unlocked },
       (_, i) => btn("start", t("menu.level", { n: i + 1 }), `data-level="${i}"`),
@@ -86,7 +86,8 @@ export class Screens {
       `<div class="panel"><h1>${t("menu.title")}</h1>` +
         `<div class="row">${buttons}${locked}</div>` +
         `<div class="rows">${bestsRows}</div>` +
-        `<div class="row">${btn("open-settings", t("menu.settings"))}</div></div>`,
+        `<div class="row">${btn("open-settings", t("menu.settings"))}</div>` +
+        `<div class="row rec">${t("menu.build", { build })} · ${t("menu.buildHint")}</div></div>`,
     );
   }
 

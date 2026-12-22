@@ -7,6 +7,8 @@ const RU: Record<string, string> = {
   "menu.locked": "•",
   "menu.noBest": "—",
   "menu.settings": "Настройки",
+  "menu.build": "сборка: {build}",
+  "menu.buildHint": "если старая — Ctrl+F5",
   "pause.title": "Пауза",
   "pause.resume": "Продолжить",
   "pause.restart": "Заново",

@@ -4,6 +4,7 @@ export type Quality = {
   pixelRatioCap: number;
   standardMaterials: boolean;
   propDensity: number;
+  shadows: boolean;
 };
 
 const coarsePointer =
@@ -12,7 +13,7 @@ const mobileUA = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
 
 export const quality: Quality =
   coarsePointer || mobileUA
-    ? { antialias: false, pixelRatioCap: 1.5, standardMaterials: false, propDensity: 0.5 }
-    : { antialias: true, pixelRatioCap: 2, standardMaterials: true, propDensity: 1 };
+    ? { antialias: false, pixelRatioCap: 1.5, standardMaterials: false, propDensity: 0.5, shadows: false }
+    : { antialias: true, pixelRatioCap: 2, standardMaterials: true, propDensity: 2, shadows: true };
 
 export const isMobile = coarsePointer || mobileUA;

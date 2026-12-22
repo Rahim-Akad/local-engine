@@ -82,7 +82,7 @@ function scatterProps(
     const count =
       quality.propDensity < 1
         ? Math.round(rnd() * 2 * quality.propDensity)
-        : 1 + Math.floor(rnd() * 2);
+        : Math.max(1, Math.round(rnd() * 2 * quality.propDensity));
     for (let i = 0; i < count; i++) {
       const proto =
         propProtos.length > 0 ? propProtos[Math.floor(rnd() * propProtos.length)] : null;
@@ -107,6 +107,8 @@ function scatterProps(
         if (onRoute) continue;
       }
       prop.position.set(x, topY + half.y, z);
+      prop.castShadow = quality.shadows;
+      prop.receiveShadow = quality.shadows;
       group.add(prop);
       // Пропсы — твёрдые: герой и камера не проходят сквозь деревья и камни.
       const pbox = new THREE.Box3().setFromObject(prop);
@@ -162,6 +164,8 @@ export function buildLevel(
       mesh = new THREE.Mesh(geo, mat);
     }
     mesh.position.set(box.pos[0], box.pos[1], box.pos[2]);
+    mesh.castShadow = quality.shadows;
+    mesh.receiveShadow = quality.shadows;
     group.add(mesh);
     obstacles.push(mesh);
 
@@ -203,6 +207,9 @@ export function buildLevel(
   );
   for (const enemy of enemies) {
     group.add(enemy.mesh);
+    enemy.mesh.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = quality.shadows;
+    });
     enemy.attachPhysics(world);
   }
 
