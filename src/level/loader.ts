@@ -36,6 +36,20 @@ const mulberry32 = (seed: number): (() => number) => {
   };
 };
 
+/** 2D-расстояние от точки до отрезка [a→b] в плоскости xz (коридор маршрута). */
+function segDist2D(x: number, z: number, a: number[], b: number[]): number {
+  const ax = a[0];
+  const az = a[2];
+  const bx = b[0];
+  const bz = b[2];
+  const dx = bx - ax;
+  const dz = bz - az;
+  const len2 = dx * dx + dz * dz;
+  let t = 0;
+  if (len2 > 0) t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2));
+  return Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+}
+
 const protoForEnemy = (
   assets: LoadedAssets,
   spec: EnemySpec,
@@ -51,6 +65,9 @@ function scatterProps(
   assets: LoadedAssets,
   spec: LevelSpec,
   seed: number,
+  world: RAPIER.World,
+  bodies: { body: RAPIER.RigidBody; collider: RAPIER.Collider }[],
+  obstacles: THREE.Object3D[],
 ): void {
   const rnd = mulberry32(seed * 7919 + 13);
   const propProtos = [assets.scenes.get("Tree"), assets.scenes.get("Rock_1")].filter(
@@ -79,8 +96,30 @@ function scatterProps(
       const side = rnd() < 0.5 ? -1 : 1;
       const x = box.pos[0] + side * (2.0 + rnd() * span);
       const z = box.pos[2] + (rnd() * 2 - 1) * Math.max(box.size[2] / 2 - half.z - 0.6, 0);
+      // коридор маршрута (guide) свободен: бот и игрок идут по полилинии, коллайдер дерева его перекроет
+      if (spec.guide && spec.guide.length > 1) {
+        let onRoute = false;
+        for (let s = 0; s < spec.guide.length - 1 && !onRoute; s++) {
+          const a = spec.guide[s].at;
+          const b = spec.guide[s + 1].at;
+          onRoute = segDist2D(x, z, a, b) < 2.2;
+        }
+        if (onRoute) continue;
+      }
       prop.position.set(x, topY + half.y, z);
       group.add(prop);
+      // Пропсы — твёрдые: герой и камера не проходят сквозь деревья и камни.
+      const pbox = new THREE.Box3().setFromObject(prop);
+      const pc = pbox.getCenter(new THREE.Vector3());
+      const ph = pbox.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+      const pbody = world.createRigidBody(
+        RAPIER.RigidBodyDesc.fixed().setTranslation(pc.x, pc.y, pc.z),
+      );
+      bodies.push({
+        body: pbody,
+        collider: world.createCollider(RAPIER.ColliderDesc.cuboid(ph.x, ph.y, ph.z), pbody),
+      });
+      obstacles.push(prop);
     }
   }
 
@@ -167,7 +206,7 @@ export function buildLevel(
   const goal = new Goal(new THREE.Vector3(...spec.goal), assets.scenes.get("Goal_Flag") ?? null);
   group.add(goal.mesh);
 
-  scatterProps(group, assets, spec, seed);
+  scatterProps(group, assets, spec, seed, world, bodies, obstacles);
 
   return {
     group,
