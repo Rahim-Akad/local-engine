@@ -37,6 +37,7 @@ const RU: Record<string, string> = {
   "hud.lives": "жизни",
   "hud.time": "время",
   "hud.assets": "ассеты",
+  "hud.build": "сборка",
   "hud.grounded": "на земле",
 };
 

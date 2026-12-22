@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CONFIG } from "./core/config";
+import { BUILD } from "./core/build";
 import { quality } from "./core/quality";
 import { Input } from "./core/input";
 import { Run } from "./core/run";
@@ -41,6 +42,7 @@ declare global {
       visual: PlayerVisual;
       uiState: () => UiState;
       settings: () => Settings;
+      build: string;
       setPlayer: (x: number, y: number, z: number) => void;
       startLevel: (i: number) => void;
       gotoMenu: () => void;
@@ -273,7 +275,7 @@ async function main(): Promise<void> {
     for (const coin of level.coins) if (!coin.collected) coin.update(dt, t);
     for (const enemy of level.enemies)
       if (enemy.alive) {
-        enemy.update(dt);
+        enemy.update(dt, player.position);
         enemy.syncPhysics();
       }
     for (const spring of level.springs) spring.update(dt);
@@ -349,6 +351,7 @@ async function main(): Promise<void> {
     visual,
     uiState: () => uiState,
     settings: () => settings,
+    build: BUILD,
     get level() {
       return level;
     },
@@ -456,7 +459,8 @@ async function main(): Promise<void> {
         `FPS: ${fps}\n` +
         `${t("hud.level")}: ${levelIndex + 1}   ${t("hud.coins")}: ${run.coins}/${level.coins.length}   ` +
         `${t("hud.lives")}: ${run.lives}   ${t("hud.time")}: ${secs(run.time)}\n` +
-        `${t("hud.assets")}: ${totalAssets - assets.missing.length}/${totalAssets}   ${t("hud.grounded")}: ${player.isGrounded}`;
+        `${t("hud.assets")}: ${totalAssets - assets.missing.length}/${totalAssets}   ${t("hud.grounded")}: ${player.isGrounded}\n` +
+        `${t("hud.build")}: ${BUILD}`;
     }
   });
 }

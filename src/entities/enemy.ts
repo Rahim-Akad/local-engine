@@ -91,7 +91,7 @@ export class Enemy {
     this.disposePhysics();
   }
 
-  update(dt: number): void {
+  update(dt: number, player: THREE.Vector3 | null = null): void {
     const s = this.spec;
     if (s.type === "flyer") {
       this.angle += s.speed * dt;
@@ -101,6 +101,21 @@ export class Enemy {
         s.center[2] + Math.sin(this.angle) * s.radius,
       );
       return;
+    }
+
+    // Преследование (D22): walker в радиусе идёт на игрока; spiker и flyer — по маршруту/орбите.
+    if (player !== null && s.type === "walker") {
+      const dx = player.x - this.mesh.position.x;
+      const dz = player.z - this.mesh.position.z;
+      if (
+        Math.hypot(dx, dz) < CONFIG.entity.chaseRadius &&
+        Math.abs(player.y - this.mesh.position.y) < 1.5
+      ) {
+        const step = new THREE.Vector3(dx, 0, dz).normalize();
+        step.multiplyScalar(CONFIG.entity.chaseSpeed * dt);
+        this.mesh.position.add(step);
+        return;
+      }
     }
 
     const wps = s.waypoints;

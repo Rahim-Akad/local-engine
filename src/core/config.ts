@@ -37,6 +37,8 @@ export const CONFIG = {
     stompRadius: 1.0,
     springPower: 14,
     enemySpeed: 2,
+    chaseRadius: 4, // D22: walker преследует игрока ближе этого радиуса
+    chaseSpeed: 2.6,
   },
   camera: {
     fov: 60,
