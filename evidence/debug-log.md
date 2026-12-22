@@ -49,9 +49,10 @@
 
 ## 5. Хендофф GPT-сессии
 
-- ID: `ses_d612e2952ffeVJiqCRix17QNdW`, модель `openminds/gpt-6.1-sol`, директория `N:\Local engine`, бриф доставлен `session.prompt(queue: true)`.
+- Рабочая: `ses_d6125afe7ffdgpk7Htf1VjsCI7` — указана владельцем, модель `gpt-6.3-astra` (omniai, high); перенесена в `N:\Local engine` через `session.move`, бриф доставлен `session.prompt(queue: true)`.
+- История провайдеров: `openminds/gpt-6.1-sol` → 503 «暂停服务中» (сессия `ses_d612e2952…`, idle/failed через 90 с); `omniai/gpt-6.1-sol` → 404 «not supported by any configured account» (rescue-сессия `ses_d6127213b…`); `omniai/gpt-6.3-astra` — работоспособна.
 - Задание: свежий ignoreCache-контекст; замерить маркер, standing-minD/overlap (4 с), span (6 с), minPair (6 с), FPS; bringToFront перед замерами; числа и вердикт — в `evidence/debug-log-gpt.md`, резюме в свою сессию.
-- Статус на момент записи лога: **в работе** (результат не пришёл; подхватить в следующей сессии: прочитать `evidence/debug-log-gpt.md` и транскрипт сессии).
+- Статус на момент записи лога: **в работе** (gpt-6.3-astra); подхватить в следующем ходе: прочитать `evidence/debug-log-gpt.md` и транскрипт сессии.
 
 ## 6. Открытые пункты после всего выше
 
