@@ -201,7 +201,10 @@ export function buildLevel(
   const enemies = spec.enemies.map(
     (e) => new Enemy(e, protoForEnemy(assets, e)),
   );
-  for (const enemy of enemies) group.add(enemy.mesh);
+  for (const enemy of enemies) {
+    group.add(enemy.mesh);
+    enemy.attachPhysics(world);
+  }
 
   const goal = new Goal(new THREE.Vector3(...spec.goal), assets.scenes.get("Goal_Flag") ?? null);
   group.add(goal.mesh);
@@ -221,6 +224,7 @@ export function buildLevel(
     goal,
     dispose(): void {
       for (const platform of platforms) platform.dispose(world);
+      for (const enemy of enemies) enemy.disposePhysics();
       for (const { body, collider } of bodies) {
         world.removeCollider(collider, true);
         world.removeRigidBody(body);

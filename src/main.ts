@@ -271,7 +271,11 @@ async function main(): Promise<void> {
 
   function updateEntities(dt: number, t: number): void {
     for (const coin of level.coins) if (!coin.collected) coin.update(dt, t);
-    for (const enemy of level.enemies) if (enemy.alive) enemy.update(dt);
+    for (const enemy of level.enemies)
+      if (enemy.alive) {
+        enemy.update(dt);
+        enemy.syncPhysics();
+      }
     for (const spring of level.springs) spring.update(dt);
   }
 

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import RAPIER from "@dimforge/rapier3d-compat";
 import { CONFIG } from "../core/config";
 import { cloneCentered } from "../assets/loaders";
 import { makeMaterial } from "../core/materials";
@@ -20,6 +21,8 @@ export class Enemy {
   private index = 0;
   private dir = 1;
   private angle = 0;
+  private phys: { body: RAPIER.RigidBody; collider: RAPIER.Collider } | null = null;
+  private physWorld: RAPIER.World | null = null;
 
   constructor(spec: EnemySpec, proto: THREE.Object3D | null = null) {
     this.spec = spec;
@@ -55,9 +58,37 @@ export class Enemy {
     return this.mesh.position;
   }
 
+  /** Физическое присутствие (D21): кинематический коллайдер синхронизируется с мешом. */
+  attachPhysics(world: RAPIER.World): void {
+    const p = this.mesh.position;
+    const body = world.createRigidBody(
+      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(p.x, p.y, p.z),
+    );
+    this.physWorld = world;
+    this.phys = {
+      body,
+      collider: world.createCollider(RAPIER.ColliderDesc.capsule(0.15, 0.45), body),
+    };
+  }
+
+  syncPhysics(): void {
+    if (!this.phys) return;
+    const p = this.mesh.position;
+    this.phys.body.setNextKinematicTranslation({ x: p.x, y: p.y, z: p.z });
+  }
+
+  disposePhysics(): void {
+    if (!this.phys || !this.physWorld) return;
+    this.physWorld.removeCollider(this.phys.collider, true);
+    this.physWorld.removeRigidBody(this.phys.body);
+    this.phys = null;
+    this.physWorld = null;
+  }
+
   kill(): void {
     this.alive = false;
     this.mesh.visible = false;
+    this.disposePhysics();
   }
 
   update(dt: number): void {
