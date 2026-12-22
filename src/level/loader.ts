@@ -59,6 +59,17 @@ const protoForEnemy = (
   return assets.scenes.get("Crab") ?? null;
 };
 
+/** Тени ставятся всем мешам внутри группы: gltf-клоны — группы, flag на родителе ничего не даёт. */
+const setShadow = (root: THREE.Object3D, cast: boolean, receive: boolean): void => {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh) {
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+    }
+  });
+};
+
 /** Разброс пропсов по большим платформам + облака в небе (детерминированный seed). */
 function scatterProps(
   group: THREE.Group,
@@ -107,8 +118,7 @@ function scatterProps(
         if (onRoute) continue;
       }
       prop.position.set(x, topY + half.y, z);
-      prop.castShadow = quality.shadows;
-      prop.receiveShadow = quality.shadows;
+      setShadow(prop, quality.shadows, quality.shadows);
       group.add(prop);
       // Пропсы — твёрдые: герой и камера не проходят сквозь деревья и камни.
       const pbox = new THREE.Box3().setFromObject(prop);
@@ -164,8 +174,7 @@ export function buildLevel(
       mesh = new THREE.Mesh(geo, mat);
     }
     mesh.position.set(box.pos[0], box.pos[1], box.pos[2]);
-    mesh.castShadow = quality.shadows;
-    mesh.receiveShadow = quality.shadows;
+    setShadow(mesh, quality.shadows, quality.shadows);
     group.add(mesh);
     obstacles.push(mesh);
 
@@ -207,9 +216,7 @@ export function buildLevel(
   );
   for (const enemy of enemies) {
     group.add(enemy.mesh);
-    enemy.mesh.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = quality.shadows;
-    });
+    setShadow(enemy.mesh, quality.shadows, false);
     enemy.attachPhysics(world);
   }
 
