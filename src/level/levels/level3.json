@@ -11,7 +11,7 @@
   "checkpoints": [[0, 0.8, -9]],
   "springs": [],
   "enemies": [
-    { "type": "walker", "waypoints": [[-1.5, 0.8, -6], [1.5, 0.8, -6]] },
+    { "type": "walker", "waypoints": [[-3.1, 0.8, -6], [3.1, 0.8, -6]] },
     { "type": "spiker", "waypoints": [[-1, 0.8, -10], [1, 0.8, -10]] },
     { "type": "flyer", "center": [0, 2.4, -13], "radius": 2, "speed": 1.5 }
   ],

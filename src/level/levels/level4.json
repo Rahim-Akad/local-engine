@@ -15,7 +15,7 @@
   "springs": [[-2.8, 0, -9]],
   "enemies": [
     { "type": "spiker", "waypoints": [[-1.5, 0.8, -10], [1.5, 0.8, -10]] },
-    { "type": "walker", "waypoints": [[-2, 0.8, -14], [2, 0.8, -14]] },
+    { "type": "walker", "waypoints": [[-3.1, 0.8, -14], [3.1, 0.8, -14]] },
     { "type": "flyer", "center": [0, 2.4, -12], "radius": 2, "speed": 1.8 }
   ],
   "goal": [0, 0.8, -16],

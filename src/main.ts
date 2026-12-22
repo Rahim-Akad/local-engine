@@ -44,6 +44,7 @@ declare global {
       settings: () => Settings;
       build: string;
       quality: { shadows: boolean; propDensity: number };
+      freezeEnemies: (v?: boolean) => boolean;
       setPlayer: (x: number, y: number, z: number) => void;
       startLevel: (i: number) => void;
       gotoMenu: () => void;
@@ -276,6 +277,7 @@ async function main(): Promise<void> {
   screens.onAction(handleAction);
 
   const zeroCarry = new THREE.Vector3();
+  let enemiesFrozen = false;
 
   function computeCarry(p: THREE.Vector3): THREE.Vector3 {
     for (const pl of level.platforms) {
@@ -292,10 +294,31 @@ async function main(): Promise<void> {
   function updateEntities(dt: number, t: number): void {
     for (const coin of level.coins) if (!coin.collected) coin.update(dt, t);
     for (const enemy of level.enemies)
-      if (enemy.alive) {
+      if (enemy.alive && !enemiesFrozen) {
         enemy.update(dt, player.position);
         enemy.syncPhysics();
       }
+    // Расталкивание врагов между собой (D25): иначе краб и пчела складываются в одну кучу.
+    for (let i = 0; i < level.enemies.length; i++) {
+      for (let j = i + 1; j < level.enemies.length; j++) {
+        const a = level.enemies[i];
+        const b = level.enemies[j];
+        if (!a.alive || !b.alive || enemiesFrozen) continue;
+        const dx = b.position.x - a.position.x;
+        const dz = b.position.z - a.position.z;
+        const d = Math.hypot(dx, dz);
+        const minD = 0.95;
+        if (d < minD && d > 1e-4 && Math.abs(a.position.y - b.position.y) < 1.2) {
+          const nx = dx / d;
+          const nz = dz / d;
+          const push = (minD - d) / 2;
+          a.position.x -= nx * push;
+          a.position.z -= nz * push;
+          b.position.x += nx * push;
+          b.position.z += nz * push;
+        }
+      }
+    }
     for (const spring of level.springs) spring.update(dt);
   }
 
@@ -371,6 +394,7 @@ async function main(): Promise<void> {
     settings: () => settings,
     build: BUILD,
     quality: { shadows: quality.shadows, propDensity: quality.propDensity },
+    freezeEnemies: (v?: boolean) => (v === undefined ? enemiesFrozen : (enemiesFrozen = v)),
     get level() {
       return level;
     },

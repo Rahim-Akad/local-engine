@@ -111,9 +111,7 @@ export class Enemy {
         Math.hypot(dx, dz) < CONFIG.entity.chaseRadius &&
         Math.abs(player.y - this.mesh.position.y) < 1.5
       ) {
-        const step = new THREE.Vector3(dx, 0, dz).normalize();
-        step.multiplyScalar(CONFIG.entity.chaseSpeed * dt);
-        this.mesh.position.add(step);
+        this.moveStep(CONFIG.entity.chaseSpeed * dt, new THREE.Vector3(dx, 0, dz).normalize(), player);
         return;
       }
     }
@@ -131,7 +129,30 @@ export class Enemy {
       this.index = next;
       return;
     }
-    step.normalize().multiplyScalar(Math.min(CONFIG.entity.enemySpeed * dt, dist));
-    this.mesh.position.add(step);
+    this.moveStep(Math.min(CONFIG.entity.enemySpeed * dt, dist), step.normalize(), player);
+  }
+
+  /**
+   * Шаг с расталкиванием от игрока (D24): враг останавливается и скользит по окружности
+   * контакта (0.45 + 0.4 = 0.85 м), а не входит в тело игрока — KCC блокирует только
+   * движение игрока, встречный вход врага иначе оставлял глубокое наложение.
+   */
+  private moveStep(maxLen: number, dir: THREE.Vector3, player: THREE.Vector3 | null): void {
+    const minD = 0.85;
+    const next = this.mesh.position.clone().addScaledVector(dir, maxLen);
+    if (player !== null && Math.abs(player.y - next.y) < 1.2) {
+      const nx = next.x - player.x;
+      const nz = next.z - player.z;
+      const d = Math.hypot(nx, nz);
+      if (d < minD) {
+        if (d > 1e-4) {
+          next.x = player.x + (nx / d) * minD;
+          next.z = player.z + (nz / d) * minD;
+        } else {
+          next.x = player.x + minD;
+        }
+      }
+    }
+    this.mesh.position.copy(next);
   }
 }
